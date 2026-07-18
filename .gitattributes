@@ -1,0 +1,4 @@
+# 行尾正規化:repo 內一律 LF,checkout 依平台
+* text=auto
+*.png binary
+Makefile text eol=lf

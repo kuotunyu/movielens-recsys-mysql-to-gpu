@@ -1,0 +1,27 @@
+{
+  "model": "popularity",
+  "val_10k": {
+    "hr": 0.0424,
+    "ndcg": 0.021644374465942383,
+    "mrr": 0.015393849182128907,
+    "tie_rate": 0.0,
+    "n_users": 10000,
+    "seconds": 0.04
+  },
+  "test_full": {
+    "hr": 0.04456721688681625,
+    "ndcg": 0.022396237508669238,
+    "mrr": 0.015729135396229867,
+    "tie_rate": 0.0,
+    "n_users": 162541,
+    "seconds": 0.69
+  },
+  "total_seconds": 0.7,
+  "env": {
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "seed": 42,
+    "utc": "2026-07-18 12:07:53 UTC"
+  }
+}

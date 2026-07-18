@@ -1,0 +1,44 @@
+# mysql-movielens-recsys 專用 MySQL 8.4(LTS)
+# 與本機 3306 的另一個 MySQL 專案完全隔離:port 3307 + 獨立 named volume
+name: movielens
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: movielens-mysql
+    restart: unless-stopped
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    command:
+      # 全鏈 utf8mb4(tags 含 emoji/4-byte 字元)
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      # LOAD DATA LOCAL INFILE 需要 server 端開啟(client 端另在 PyMySQL 開 local_infile=True)
+      - --local-infile=1
+      # 大量載入調校:單機分析庫,關 binlog 省一倍寫入
+      - --skip-log-bin
+      # 31.7GB 主機與其他專案共用,4G 已容納 ratings 工作集(~2GB)
+      - --innodb-buffer-pool-size=4G
+      # 8.4 用 redo-log-capacity(innodb_log_file_size 已移除);2G 吸收 5M 列/批的寫入尖峰
+      - --innodb-redo-log-capacity=2G
+      # 每秒 flush 而非每 commit fsync;資料可重載,容忍 OS crash 掉 1 秒
+      - --innodb-flush-log-at-trx-commit=2
+    volumes:
+      - movielens_mysql_data:/var/lib/mysql
+    healthcheck:
+      # $$ 讓 compose 不插值、由容器內 shell 執行時展開
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      # 首次初始化 datadir 需 20–40 秒,避免 healthcheck flapping
+      start_period: 60s
+
+volumes:
+  movielens_mysql_data:
+    name: movielens_mysql_data

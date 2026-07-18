@@ -1,0 +1,13 @@
+# 憑證(絕不進 git)
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 原始資料與中間檔(~2 GB,由 scripts/fetch_data.py 重現)
+data/
+
+# 報告暫存檔
+results/*.tmp

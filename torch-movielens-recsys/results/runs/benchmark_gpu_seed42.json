@@ -1,0 +1,115 @@
+{
+  "variants": [
+    {
+      "name": "CPU fp32",
+      "device": "cpu",
+      "amp": false,
+      "batch": 8192,
+      "role": "基準",
+      "warmup": 138.6297818999883,
+      "times": [
+        148.61611889999767,
+        150.16788979999546,
+        148.7221082999895
+      ],
+      "median": 148.7221082999895,
+      "rmse": 0.8097986944198978
+    },
+    {
+      "name": "CPU fp32",
+      "device": "cpu",
+      "amp": false,
+      "batch": 65536,
+      "role": "CPU 大 batch 對照(隔離 batch 效應)",
+      "warmup": 23.54529329999059,
+      "times": [
+        22.30790949999937,
+        23.868430700007593,
+        22.7580067999952
+      ],
+      "median": 22.7580067999952,
+      "rmse": 0.7806348076508867
+    },
+    {
+      "name": "GPU fp32",
+      "device": "cuda",
+      "amp": false,
+      "batch": 8192,
+      "role": "公平對照(vs #1 唯一差異=裝置)",
+      "warmup": 7.447234599996591,
+      "times": [
+        6.727794799997355,
+        6.717070500002592,
+        6.965646299999207
+      ],
+      "median": 6.727794799997355,
+      "rmse": 0.8092860950645808
+    },
+    {
+      "name": "GPU bf16 AMP",
+      "device": "cuda",
+      "amp": true,
+      "batch": 8192,
+      "role": "同 batch 下 AMP 淨效果",
+      "warmup": 7.254631799994968,
+      "times": [
+        6.787765599990962,
+        6.622145200002706,
+        6.854060799989384
+      ],
+      "median": 6.787765599990962,
+      "rmse": 0.809624209288953
+    },
+    {
+      "name": "GPU fp32",
+      "device": "cuda",
+      "amp": false,
+      "batch": 65536,
+      "role": "b65536 下的裝置對照(vs #2)",
+      "warmup": 1.1870074999897042,
+      "times": [
+        0.8365687999903457,
+        0.837865099994815,
+        0.8619764000031864
+      ],
+      "median": 0.837865099994815,
+      "rmse": 0.7805939126348007
+    },
+    {
+      "name": "GPU bf16 AMP",
+      "device": "cuda",
+      "amp": true,
+      "batch": 65536,
+      "role": "GPU tuned(總倍率含 batch 效應)",
+      "warmup": 1.2175860999996075,
+      "times": [
+        0.9009313999995356,
+        0.8628444000059972,
+        0.8651589999935823
+      ],
+      "median": 0.8651589999935823,
+      "rmse": 0.7805583743158431
+    }
+  ],
+  "measured_epochs": 3,
+  "fair_ratio": 22.105624906997456,
+  "device_ratio_b65536": 27.161898496710315,
+  "cpu_batch_gain": 6.5349355770480235,
+  "total_ratio": 171.90147510583915,
+  "parity_drmse": 0.0005125993553170005,
+  "peak_vram_gb": 1.49,
+  "cpu_drift_pct": 1.0,
+  "n_train": 20062533,
+  "env": {
+    "torch": "2.11.0+cu128",
+    "cuda_runtime": "12.8",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "vram_gb": 24.0,
+    "driver": "591.86",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cores": 24,
+    "ram_gb": 31.7,
+    "os": "Windows 11",
+    "python": "3.12.13"
+  }
+}

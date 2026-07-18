@@ -1,0 +1,23 @@
+[project]
+name = "torch-movielens-recsys"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.7",
+    "polars>=1.0",
+    "numpy>=2.0",
+    "matplotlib>=3.9",
+    "pymysql>=1.2",
+    "cryptography>=42",
+    "python-dotenv>=1.0",
+]
+
+# torch 走 PyTorch 官方 cu128 wheel index(RTX 4090 sm_89;driver 591.86 向下相容)
+# explicit=true:此 index 只服務 torch,不污染其他套件解析
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128" }]

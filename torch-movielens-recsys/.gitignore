@@ -1,0 +1,13 @@
+# 憑證(絕不進 git)
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 匯出資料與切分(數 GB,由 scripts/export_data.py + make_splits.py 重現)
+data/
+
+# 報告暫存
+results/*.tmp

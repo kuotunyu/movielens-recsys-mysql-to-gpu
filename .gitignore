@@ -1,0 +1,14 @@
+# ===== 憑證類檔案一律不進 git =====
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 原始資料 / 匯出資料 / 模型權重(數 GB,全部可由腳本重現)
+data/
+
+# 報告暫存
+results/*.tmp
+*.tmp
