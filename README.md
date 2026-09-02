@@ -75,7 +75,6 @@ Windows 沒有 make 的話:`winget install ezwinports.make`。
 | [mysql-movielens-recsys/](mysql-movielens-recsys/) | 第一階段:Docker MySQL 8.4、大量載入的正確做法、六題 SQL | [LOAD_REPORT](mysql-movielens-recsys/results/LOAD_REPORT.md)、[SQL_REPORT](mysql-movielens-recsys/results/SQL_REPORT.md) |
 | [torch-movielens-recsys/](torch-movielens-recsys/) | 第二階段:parquet 匯出、GPU vs CPU、BiasedMF/GMF/NeuMF、全品項評估 | [DATA_REPORT](torch-movielens-recsys/results/DATA_REPORT.md)、[TRAIN_REPORT](torch-movielens-recsys/results/TRAIN_REPORT.md) |
 | [recsys/](recsys/) | 第三階段:資料庫 ↔ 模型全迴路推薦 | (輸出見上方質性示例) |
-| [PROGRESS.md](PROGRESS.md) | 系列進度總帳(做到哪/怎麼接手/環境備忘) | — |
 
 每個子專案有自己的 `PLAN.md`(實作藍圖,決策總表逐項附理由)——先藍圖後實作、
 調整回寫,是本系列的工作紀律。
