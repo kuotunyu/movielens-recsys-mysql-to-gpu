@@ -56,6 +56,8 @@ flowchart LR
 
 ```bash
 # 憑證:兩個子專案各自 cp .env.example .env 並填入同一組 MySQL 密碼
+uv --directory mysql-movielens-recsys run python scripts/check_mysql_port.py  # First/stopped DB only
+# Continue only on success; skip the check if this project's DB already runs.
 make db-up      # MySQL 8.4(port 3307、獨立 volume,與其他專案隔離)
 make fetch      # 下載 ml-25m(~262MB)並解壓
 make load       # schema + 載入法招牌實驗 + 25M 全量載入 + 對帳(差異必須為 0)
@@ -67,6 +69,23 @@ make recommend USER_ID=123   # DB → 模型 → DB 全迴路
 ```
 
 Windows 沒有 make 的話:`winget install ezwinports.make`。
+
+## MySQL 啟動前檢查與替代埠
+
+本案與 Enterprise Query Agent 都預設使用主機 **3307**；獨立 volume 不會避免埠衝突。第一次啟動或本案 MySQL 已停止時，在系列根目錄先執行：
+
+```bash
+uv --directory mysql-movielens-recsys run python scripts/check_mysql_port.py
+```
+
+檢查成功後再 `make db-up`。工具只讀本地 env 並測試 socket，不連資料庫、不改設定、不停止服務。若本案 MySQL 已經在運作，跳過此檢查，`make db-up` 仍可重複執行。檢查是當下快照，Compose 仍是最終檢查。
+
+若 3307 已被其他專案使用，選擇另一個空閒埠（例如 **3317**），並把以下兩份本機檔案的 `MYSQL_PORT` 一起改為該值：
+
+- `mysql-movielens-recsys/.env`：Compose 與第一階段 SQL client。
+- `torch-movielens-recsys/.env`：匯出與 `make recommend` 的 client。
+
+保留密碼、主機與其他內容。工具核對第一份檔案及已存在的第二份檔案；只做第一階段時可尚未建立第二份，日後建立必須使用相同埠。Shell 的 `MYSQL_PORT` 優先於 env 檔，檢查與啟動必須在相同 shell 設定下執行；建議清除過期覆寫。埠值使用 literal 整數，不內插其他變數。容器內仍使用 3306，Compose project 與 volume 名稱不變；不要為解決埠衝突刪除 volume 或停止其他專案。
 
 ## 系列結構與報告
 

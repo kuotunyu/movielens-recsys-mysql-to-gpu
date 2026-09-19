@@ -25,9 +25,11 @@ ml-25m 的 `genome-scores.csv` / `genome-tags.csv`(tag genome 相關性矩陣)
 ## 與其他專案的隔離
 
 本專案假設本機 3306 已有別的 MySQL:
-- 對外 port 固定 **3307**(`.env` 的 `MYSQL_PORT` 可改)
+- 對外 port 預設 **3307**(`.env` 的 `MYSQL_PORT` 可改)
 - Docker named volume 獨立命名 `movielens_mysql_data`
 - compose project name 固定 `movielens`
+
+啟動前先依[系列根目錄的連接埠檢查說明](../README.md#mysql-啟動前檢查與替代埠)檢查；替代埠須同步到第二階段 `.env`，獨立 volume 不會避免與其他專案的主機埠衝突。
 
 ## 重現步驟
 
@@ -36,6 +38,8 @@ ml-25m 的 `genome-scores.csv` / `genome-tags.csv`(tag genome 相關性矩陣)
 cp .env.example .env
 
 # 1) 起 MySQL 8.4(等 healthcheck 變 healthy)
+uv run python scripts/check_mysql_port.py  # First/stopped DB only; skip if this DB already runs
+# Continue only if the pre-start check succeeds.
 docker compose up -d
 
 # 2) Python 環境
