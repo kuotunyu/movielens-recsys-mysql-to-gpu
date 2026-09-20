@@ -4,7 +4,7 @@
   上限 20 epochs、val RMSE early stop patience=3、回存最佳權重、預測 clamp [0.5,5.0]。
 - 每 run 落 results/runs/rating_{model}_seed42.json(hparams/曲線/秒數/環境);
   最佳權重存 data/models/(第三階段 recommend.py 會用)。
-- 所有數字真實實測;Sanity 帶寬僅方向驗證(與 PLAN.md Sanity 表一致:
+- 所有數字真實實測;Sanity 帶寬僅方向驗證(
   global 1.00–1.10、bias 0.84–0.90、MF 0.76–0.84),偏離查因不抄數字。
 """
 

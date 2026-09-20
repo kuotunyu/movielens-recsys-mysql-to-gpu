@@ -5,7 +5,7 @@
   → q<0.8 train、q<0.9 val、其餘 test。全向量化 window 運算。
 - Track B(LOO):每 user 依 (rated_at, movie_idx) 排序的最後一筆=test、
   倒數第二=val、其餘=train。movie_idx 是 movie_id 的保序映射,排序語意等同
-  PLAN 的 (rated_at, movie_id);組合鍵 rated_at*131072+movie_idx(int64)確定性排序。
+  (rated_at, movie_id);組合鍵 rated_at*131072+movie_idx(int64)確定性排序。
 - 對帳(紅線):rmse 三份合計=全量、checksum(sum rating*2)合計=manifest;
   loo_val=loo_test=用戶數、三份合計=全量。assert 全過才算完成。
 """

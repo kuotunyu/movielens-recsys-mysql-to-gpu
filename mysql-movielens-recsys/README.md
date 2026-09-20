@@ -9,7 +9,7 @@
 - 6 題 SQL 探索(視窗函數、長尾集中度、加權評分、稀疏度)
   → [results/SQL_REPORT.md](results/SQL_REPORT.md)
 
-這是「從 MySQL 到 GPU 深度學習」系列的第一階段;實作藍圖見 [PLAN.md](PLAN.md)。
+這是「從 MySQL 到 GPU 深度學習」系列的第一階段。
 
 ## 範圍註明
 

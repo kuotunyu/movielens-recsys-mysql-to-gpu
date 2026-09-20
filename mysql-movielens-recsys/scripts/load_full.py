@@ -334,7 +334,7 @@ def main() -> None:
 
     print(f"\n[report] 已寫入 {REPORT}")
     if not ok:
-        sys.exit("[FAIL] 對帳未通過!差異非 0,依 PLAN.md 紅線查因,絕不硬過。")
+        sys.exit("[FAIL] 對帳未通過!差異非 0,依紅線查因,絕不硬過。")
     print(f"[done] 全部對帳通過,總耗時 {wall:.1f}s")
 
 

@@ -16,7 +16,7 @@ MovieLens ml-25m(25,000,095 筆評分),用 PyTorch 在 RTX 4090 上完成兩條
 - 資料對帳紅線:MySQL ↔ parquet 四項整數 checksum 完全相等
   → [results/DATA_REPORT.md](results/DATA_REPORT.md)
 
-實作藍圖見 [PLAN.md](PLAN.md);SASRec 序列模型列為選配 backlog。
+SASRec 序列模型列為選配 backlog。
 
 ## 環境需求
 
@@ -57,7 +57,6 @@ uv run python scripts/report_train.py
 ## 專案結構
 
 ```
-PLAN.md                    實作藍圖(決策總表:每個值都有理由)
 pyproject.toml             uv + torch cu128 explicit index
 scripts/
   db.py                    MySQL 連線(絕對路徑 .env、UTC session)

@@ -12,3 +12,7 @@ data/
 # 報告暫存
 results/*.tmp
 *.tmp
+
+# agent 實作藍圖(本機保留,不公開)
+/mysql-movielens-recsys/PLAN.md
+/torch-movielens-recsys/PLAN.md

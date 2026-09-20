@@ -1,7 +1,7 @@
 """招牌實驗:1M 列樣本,executemany 批次 INSERT vs LOAD DATA LOCAL INFILE。
 附加對照實驗:先載後建索引 vs 帶索引直接載入(同樣 1M 尺度)。
 
-規則(照 PLAN.md M4):
+規則:
 - 暫存表 DDL 與 ratings 完全相同(複合 PK);bench_loaddata_idx 額外「建表時就帶」
   二級索引 (movie_id, rating)。每回合 DROP+CREATE 全新表。
 - 方法 A:executemany,batch 5000,autocommit off,每批 commit;

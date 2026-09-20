@@ -1,6 +1,6 @@
 """M3 招牌實驗:同一份 BiasedMF 訓練程式碼,GPU vs CPU 實測(6 變因矩陣)。
 
-公平性(照 PLAN):
+公平性:
 - 同一個 train_one_epoch(),device/精度/batch 是僅有參數;
   初始權重以 seed=42 產生一次,state_dict 複製到每個 variant。
 - 兩邊資料都全量常駐(GPU→VRAM、CPU→RAM),手動切片,零 DataLoader。
