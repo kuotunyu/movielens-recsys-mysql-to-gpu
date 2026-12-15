@@ -24,6 +24,7 @@ import torch.nn.functional as F
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data import build_csr, load_split, sample_negatives, sorted_keys  # noqa: E402
 from eval_ranking import full_ranking_eval, make_dot_score_fn  # noqa: E402
+from catalog_guard import training_maps  # noqa: E402
 from models import GMF, NeuMF  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,6 +57,7 @@ class Ctx:
     """Track B 共用資料(載一次,三個模型共用)。"""
 
     def __init__(self) -> None:
+        self.maps = training_maps(ROOT / "data")
         dev = "cuda"
         self.u, self.i, _ = load_split("loo_train", dev)
         vu, vi, _ = load_split("loo_val", dev)
@@ -198,7 +200,8 @@ def train_neural(ctx: Ctx, kind: str) -> None:
     wall = time.perf_counter() - wall0
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": best["state"], "n_users": ctx.n_users,
-                "n_items": ctx.n_items, "kind": kind}, MODELS_DIR / f"{kind}.pt")
+                "n_items": ctx.n_items, "kind": kind, "maps": ctx.maps},
+               MODELS_DIR / f"{kind}.pt")
     save_run(kind, {"model": kind, "k_neg": K_NEG, "lr": LR, "batch": BATCH,
                     "max_epochs": MAX_EPOCHS, "patience": PATIENCE,
                     "best_epoch": best["epoch"], "curve": curve, "test_full": test,
