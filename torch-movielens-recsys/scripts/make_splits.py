@@ -22,6 +22,7 @@ import numpy as np
 import polars as pl
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from catalog_guard import split_identity, verify_export  # noqa: E402
 from report_utils import upsert_section  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +42,7 @@ def x2_sum(df: pl.DataFrame) -> int:
 
 def main() -> None:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    identity = verify_export(DATA, manifest)
     total_rows = manifest["mysql"]["rows"]
     total_x2 = manifest["mysql"]["sum_rating_x2"]
     n_users = manifest["n_users"]
@@ -90,6 +92,8 @@ def main() -> None:
     }
     for name, part in files.items():
         part.write_parquet(SPLITS / f"{name}.parquet", compression="zstd")
+    (SPLITS / "ranking_identity.json").write_text(
+        json.dumps(split_identity(SPLITS, identity["maps"])), encoding="utf-8")
     wall = time.perf_counter() - wall0
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")

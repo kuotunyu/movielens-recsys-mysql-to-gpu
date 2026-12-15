@@ -24,6 +24,7 @@ import polars as pl
 import pymysql.cursors
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from catalog_guard import export_identity  # noqa: E402
 from db import connect  # noqa: E402
 from report_utils import upsert_section  # noqa: E402
 
@@ -167,6 +168,7 @@ def main() -> None:
     MANIFEST.write_text(json.dumps(
         {"exported_at_utc": now, "mysql": base, "parquet": disk,
          "n_users": int(len(uniq_u)), "n_movies_rated": int(len(uniq_m)),
+         "identity": export_identity(DATA) if ok else None,
          "stream_seconds": round(t_stream, 1)}, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"[report] {REPORT}")

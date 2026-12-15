@@ -31,11 +31,18 @@ import torch  # noqa: E402
 
 from db import connect  # noqa: E402  (torch 專案的 db.py:讀該專案 .env,絕不向上層找)
 from models import GMF, NeuMF  # noqa: E402
+from catalog_guard import verify_checkpoint  # noqa: E402
 
 
-def load_model(kind: str, device: str):
+def load_model(kind: str, device: str, users, movies, allow_legacy: bool):
     ckpt = torch.load(TORCH_PROJ / "data" / "models" / f"{kind}.pt",
                       map_location=device, weights_only=True)
+    try:
+        verified = verify_checkpoint(ckpt, kind, users, movies, allow_legacy)
+    except ValueError as exc:
+        sys.exit(f"[error] {exc}")
+    if not verified:
+        print("[warning] 舊權重缺少 ID 映射指紋，無法驗證歷史版本", file=sys.stderr)
     model = (GMF(ckpt["n_users"], ckpt["n_items"]) if kind == "gmf"
              else NeuMF(ckpt["n_users"], ckpt["n_items"]))
     model.load_state_dict(ckpt["state_dict"])
@@ -57,6 +64,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--user-id", type=int, required=True, help="MovieLens 原始 user_id")
     ap.add_argument("--k", type=int, default=10)
+    ap.add_argument("--allow-legacy", action="store_true",
+                    help="明確接受無指紋的歷史模型，仍拒絕已知版本衝突")
     ap.add_argument("--model", choices=["neumf", "gmf"], default="neumf")
     args = ap.parse_args()
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -89,7 +98,7 @@ def main() -> None:
 
     # ---- 模型推論:全品項打分 → 排除已看 → Top-K ----
     t0 = time.perf_counter()
-    model, n_items = load_model(args.model, device)
+    model, n_items = load_model(args.model, device, umap, mmap, args.allow_legacy)
     t_load = time.perf_counter() - t0
 
     t0 = time.perf_counter()
