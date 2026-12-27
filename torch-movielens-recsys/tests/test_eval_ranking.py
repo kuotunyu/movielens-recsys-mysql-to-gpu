@@ -2,6 +2,7 @@
 
 import math
 
+import pytest
 import torch
 
 from data import build_csr
@@ -49,3 +50,59 @@ def test_dot_score_fn_is_one_gemm_with_bias():
     fn = make_dot_score_fn(user_vecs, item_vecs, bias=0.5)
     out = fn(torch.tensor([1, 0], dtype=torch.int32))
     assert out.tolist() == [[3.5, 5.5, 7.5], [2.5, 4.5, 6.5]]
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
+@pytest.mark.parametrize("item", [2, 1, 3], ids=["target", "seen", "other"])
+def test_rejects_nonfinite_scores_before_masking(value, item):
+    scores, users, targets, indptr, indices, n_items = _fixture()
+    scores[0, item] = value
+    with pytest.raises(ValueError, match="non-finite"):
+        full_ranking_eval(lambda uc: scores[uc.long()], users, targets, indptr, indices, n_items)
+
+
+def test_invalid_later_chunk_cannot_return_partial_selection_metrics():
+    scores, users, targets, indptr, indices, n_items = _fixture()
+    scores[1, 4] = math.nan
+    with pytest.raises(ValueError, match="non-finite"):
+        full_ranking_eval(lambda uc: scores[uc.long()], users, targets, indptr, indices,
+                          n_items, chunk=1)
+
+
+def test_rejects_held_out_target_in_seen_history_even_when_k_covers_catalog():
+    scores, users, targets, indptr, indices, n_items = _fixture()
+    targets[0] = 1
+    with pytest.raises(ValueError, match="masked"):
+        full_ranking_eval(lambda uc: scores[uc.long()], users, targets, indptr, indices, n_items)
+
+
+@pytest.mark.parametrize("target", [-1, 5])
+def test_rejects_out_of_range_target_ids(target):
+    scores, users, targets, indptr, indices, n_items = _fixture()
+    targets[1] = target
+    with pytest.raises(ValueError, match="target"):
+        full_ranking_eval(lambda uc: scores[uc.long()], users, targets, indptr, indices, n_items)
+
+
+def test_rejects_incomplete_score_matrix():
+    scores, users, targets, indptr, indices, n_items = _fixture()
+    with pytest.raises(ValueError, match="shape"):
+        full_ranking_eval(lambda uc: scores[uc.long(), :-1], users, targets, indptr, indices, n_items)
+
+
+def test_finite_tie_and_seen_mask_are_chunk_independent():
+    scores, users, targets, indptr, indices, n_items = _fixture()
+    scores[0, 0] = scores[0, 2]
+    for chunk in (1, 2):
+        result = full_ranking_eval(lambda uc: scores[uc.long()], users, targets, indptr,
+                                   indices, n_items, chunk=chunk, k=1)
+        assert result["hr"] == result["ndcg"] == result["mrr"] == 0.5
+        assert result["tie_rate"] == 0.1
+
+
+def test_rejects_misaligned_or_fractional_targets():
+    scores, users, targets, indptr, indices, n_items = _fixture()
+    for invalid in (targets[:1], targets.float() + 0.5):
+        with pytest.raises(ValueError, match="target"):
+            full_ranking_eval(lambda uc: scores[uc.long()], users, invalid,
+                              indptr, indices, n_items)
