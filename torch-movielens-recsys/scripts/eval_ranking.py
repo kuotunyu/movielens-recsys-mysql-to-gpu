@@ -28,6 +28,13 @@ def full_ranking_eval(
     chunk: int = 2048,
     k: int = 10,
 ) -> dict:
+    """Reject invalid batches before any metrics can be used for model selection."""
+    if eval_users.ndim != 1 or not eval_users.numel() or target_items.shape != eval_users.shape:
+        raise ValueError("expected one target item per evaluation user and at least one user")
+    if target_items.dtype not in (torch.int32, torch.int64):
+        raise ValueError("target item IDs must be integers")
+    if not ((target_items >= 0) & (target_items < n_items)).all():
+        raise ValueError("target item ID outside the catalog")
     device = eval_users.device
     hr = ndcg = mrr = 0.0
     ties = 0
@@ -37,6 +44,13 @@ def full_ranking_eval(
         tc = target_items[s:s + chunk].long()
         c = len(uc)
         scores = score_fn(uc.int()).float()          # [C, n_items]
+
+        if scores.shape != (c, n_items):
+            raise ValueError(f"expected score shape {(c, n_items)}, got {tuple(scores.shape)}")
+        # 在遮罩前檢查原始分數。只歸約極值，避免額外配置整批大小的布林矩陣。
+        low, high = torch.aminmax(scores)
+        if not (torch.isfinite(low) & torch.isfinite(high)):
+            raise ValueError(f"non-finite ranking scores in evaluation rows [{s}, {s + c})")
 
         # 向量化遮罩:攤平 chunk 內所有 (row, col) 一次 index 寫入
         starts, ends = mask_indptr[uc], mask_indptr[uc + 1]
@@ -49,6 +63,8 @@ def full_ranking_eval(
             scores[row_ids, mask_indices[flat].long()] = float("-inf")
 
         s_t = scores[torch.arange(c, device=device), tc]
+        if total and not torch.isfinite(s_t).all():
+            raise ValueError("held-out target item was masked as already seen")
         rank = 1 + (scores > s_t.unsqueeze(1)).sum(1)
         ties += int((scores == s_t.unsqueeze(1)).sum().item()) - c  # 扣掉 target 自身
         in_k = rank <= k
